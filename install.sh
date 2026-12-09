@@ -15,6 +15,8 @@
 #                              (default: registry.gitlab.com/xxf/certclm/certclm:latest)
 #   CERTCLM_DIR                install directory             (default: /opt/certclm)
 #   CERTCLM_PORT               host port for the console     (default: 8090)
+#   CERTCLM_BIND               host bind address             (default: all interfaces;
+#                              use 127.0.0.1 behind a reverse proxy)
 #   CERTCLM_LICENSE            path to license.sig           (default: ./license.sig if present)
 #   CERTCLM_ADMIN_PASSWORD     initial admin password        (default: generated once)
 #   CERTCLM_MASTER_KEY         64-hex secret key             (default: generated once)
@@ -87,6 +89,13 @@ PORT="${CERTCLM_PORT:-8090}"
 case "$PORT" in
   ''|*[!0-9]*) die "CERTCLM_PORT must be a number, got '$PORT'" ;;
 esac
+BIND="${CERTCLM_BIND:-}"
+if [ -n "$BIND" ]; then
+  case "$BIND" in
+    *[!0-9a-fA-F.:]*) die "CERTCLM_BIND must be an IP literal (digits, dots, colons only), got '$BIND'" ;;
+  esac
+  BIND="${BIND}:"
+fi
 [ "$PORT" -ge 1 ] && [ "$PORT" -le 65535 ] || die "CERTCLM_PORT out of range: $PORT"
 case "$DIR" in /*) ;; *) die "CERTCLM_DIR must be an absolute path, got '$DIR'" ;; esac
 case "$DIR" in
@@ -189,7 +198,7 @@ services:
   certclm:
     image: $IMAGE
     ports:
-      - "$PORT:8090"
+      - "${BIND}${PORT}:8090"
     volumes:
       - certclm-data:/var/lib/certclm
 $LICENSE_VOLUME
