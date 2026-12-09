@@ -121,7 +121,7 @@ if ! command -v docker >/dev/null 2>&1; then
 fi
 
 COMPOSE=""
-if docker compose version >/dev/null 2>&1; then
+if $SUDO docker compose version >/dev/null 2>&1; then
   COMPOSE="docker compose"
 elif command -v docker-compose >/dev/null 2>&1; then
   COMPOSE="docker-compose"
